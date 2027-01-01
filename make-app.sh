@@ -10,6 +10,7 @@ mkdir -p "./Kururuhand.app/Contents/MacOS" "./Kururuhand.app/Contents/Resources"
 cp "Icon/AppIcon.icns" "./Kururuhand.app/Contents/Resources/AppIcon.icns"
 cp -R "Assets/Rig" "./Kururuhand.app/Contents/Resources/Rig"
 cp ".build/release/Kururuhand" "./Kururuhand.app/Contents/MacOS/Kururuhand"
+strip -S -x "./Kururuhand.app/Contents/MacOS/Kururuhand"     # Leaves out the folder names of this Mac
 
 cat > "./Kururuhand.app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -34,6 +35,7 @@ mkdir -p "./Kururuhand.app/Contents/Resources/en.lproj" "./Kururuhand.app/Conten
 
 # With a certificate macOS recognises every build as the same app and keeps its permissions.
 # Without one (-), the permissions must be given again after every build.
-IDENTITY="$(security find-identity -v -p codesigning | awk '/Developer ID Application|Apple Development/ {print $2; exit}')"
+# SIGN=- leaves out who built it.
+IDENTITY="${SIGN:-$(security find-identity -v -p codesigning | awk '/Developer ID Application|Apple Development/ {print $2; exit}')}"
 codesign --force --sign "${IDENTITY:--}" "./Kururuhand.app"
 echo "OK → $(pwd)/Kururuhand.app"

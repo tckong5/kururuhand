@@ -23,19 +23,25 @@ What each number means is up to you. Nothing is built in. The app follows the la
 
 > Some websites and apps do not allow automated input. Check their rules first, and look over what was entered.
 
-## Requirements
+## Download
 
-- macOS 14 or later, Apple silicon
-- Swift (the Command Line Tools are enough: `xcode-select --install`)
+**[Download Kururuhand.dmg](https://github.com/tckong5/kururuhand/releases/latest/download/Kururuhand.dmg)** for macOS 14 or later, Apple silicon.
 
-## Build
+1. Open the file and drag Kururuhand into Applications.
+2. Open it. macOS blocks it the first time, because it is not notarised by Apple.
+3. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+4. Turn on the two [permissions](#permissions).
+
+## Build it yourself
+
+You need Swift. The Command Line Tools are enough: `xcode-select --install`
 
 ```bash
 ./make-app.sh
 open Kururuhand.app
 ```
 
-`./make-dmg.sh` also makes a `Kururuhand.dmg` for another Mac. Without an Apple Developer ID, the other Mac blocks the app the first time: open **System Settings → Privacy & Security** and choose **Open Anyway**.
+`./make-dmg.sh` makes the `Kururuhand.dmg` above.
 
 ## Permissions
 
@@ -46,7 +52,7 @@ In **System Settings → Privacy & Security**, turn on both, then quit and reope
 | Accessibility | Moving the cursor, clicking, typing, noticing Esc |
 | Screen Recording | Finding buttons by their words and looks |
 
-Without a signing certificate, both must be removed and added again after every build.
+After installing a new version, remove both and add them again. If you build it yourself with a signing certificate, they stay.
 
 Everything runs on your Mac. Nothing is sent online.
 

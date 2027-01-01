@@ -23,19 +23,25 @@
 
 > 部分網站及 app 不容許自動輸入。使用前請先查閱有關規則，並檢查已輸入的內容。
 
-## 系統要求
+## 下載
 
-- macOS 14 或以上，Apple 晶片
-- Swift（只需安裝 Command Line Tools：`xcode-select --install`）
+**[下載 Kururuhand.dmg](https://github.com/tckong5/kururuhand/releases/latest/download/Kururuhand.dmg)**，適用於 macOS 14 或以上，Apple 晶片。
 
-## 建立 app
+1. 開啟檔案，將 Kururuhand 拖到「應用程式」。
+2. 開啟 app。由於未經 Apple 公證，macOS 首次會阻擋。
+3. 到「**系統設定 → 私隱與保安**」，選擇「**強制打開**」。
+4. 開啟兩項[權限](#權限)。
+
+## 自行建立
+
+需要 Swift，只需安裝 Command Line Tools：`xcode-select --install`
 
 ```bash
 ./make-app.sh
 open Kururuhand.app
 ```
 
-`./make-dmg.sh` 會另外製作 `Kururuhand.dmg`，方便安裝到另一部 Mac。如沒有 Apple Developer ID，另一部 Mac 首次開啟時會阻擋這個 app，請到「**系統設定 → 私隱與保安**」選擇「**強制打開**」。
+`./make-dmg.sh` 會製作上述的 `Kururuhand.dmg`。
 
 ## 權限
 
@@ -46,7 +52,7 @@ open Kururuhand.app
 | 輔助使用 | 移動游標、點擊、輸入，以及偵測 Esc |
 | 螢幕錄製 | 以文字及外觀尋找按鈕 |
 
-如沒有簽署憑證，每次重新建立 app 後，都要將這兩項權限移除再加入。
+安裝新版本後，要將這兩項權限移除再加入。如自行建立並以憑證簽署，則無須重做。
 
 所有運算都在你的 Mac 上進行，不會將資料傳送到網上。
 

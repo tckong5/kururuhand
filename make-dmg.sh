@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-./make-app.sh
+# A development certificate holds an email address, so the shared app carries no identity. To use a Developer ID: SIGN="Developer ID Application: …"
+SIGN="${SIGN:--}" ./make-app.sh
 
 rm -rf "./dmg-staging" "./Kururuhand.dmg"
 mkdir "./dmg-staging"

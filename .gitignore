@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+.claude/
+
+# Build results (the signature contains the developer's email address)
+*.app/
+*.dmg
+dmg-staging/

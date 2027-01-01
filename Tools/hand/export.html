@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset="utf-8"><style>svg *{stroke-linecap:inherit}</style><div id="s" style="position:absolute;left:-9999px"><!--SVG--></div><pre id="out"></pre>
+<script>/*POSE*/
+const DYN=new Set('all fl fr fm mc whole split ll lr tool pad shade ham hdl hin hhd hF hK bU bL sU sL kU kL wL wU fire rad rdh dish beam slot over lid sx slit'.split(' '));
+const NS='http://www.w3.org/2000/svg',Q=1.5,src=document.querySelector('#s svg');
+const defs=[...src.querySelectorAll('defs')].map(d=>d.outerHTML).join('');
+const cls=e=>[...e.classList].find(c=>DYN.has(c)),live=e=>cls(e)||[...e.querySelectorAll('*')].some(cls);
+async function draw(inner,x,y,w,h,q){const s=`<svg xmlns="${NS}" width="${w*q}" height="${h*q}" viewBox="${x} ${y} ${w} ${h}">${inner}</svg>`,im=new Image();im.src=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));await im.decode();
+ const c=document.createElement('canvas');c.width=w*q;c.height=h*q;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);await new Promise(r=>setTimeout(r,15));g.clearRect(0,0,c.width,c.height);g.drawImage(im,0,0);return[c,g]}
+const parts=[];
+async function raster(html,name){const X=-260,Y=-260,N=840,[c,g]=await draw(defs+html,X,Y,N,N,Q),d=g.getImageData(0,0,c.width,c.height).data,W=c.width;let a=W,b=0,t=W,u=0;
+ for(let y=0;y<W;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>2){a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);u=Math.max(u,y)}
+ if(b<a)return null;a=Math.max(0,a-1);t=Math.max(0,t-1);b=Math.min(W-1,b+1);u=Math.min(W-1,u+1);
+ if(!a||!t||b==W-1||u==W-1)throw name+' runs off the sheet';
+ const o=document.createElement('canvas');o.width=b-a+1;o.height=u-t+1;o.getContext('2d').drawImage(c,-a,-t);const id=parts.length+'-'+name;parts.push([id,o.toDataURL().slice(22)]);
+ return{img:id,box:[X+a/Q,Y+t/Q,o.width/Q,o.height/Q]}}
+const shell=(e,html)=>{for(;e&&e!==src;e=e.parentNode){const at=[...e.attributes].filter(a=>!/^(transform|class|style|clip-path|mask|data-.*|xmlns)$/.test(a.name)).map(a=>`${a.name}="${a.value}"`).join(' ');if(at)html=`<g ${at}>${html}</g>`}return html};
+async function walk(e){const c=cls(e),n={};if(c)n.name=c;const m=e.transform.baseVal.consolidate();if(m){const q=m.matrix;n.at=[q.a,q.b,q.c,q.d,q.e,q.f]}
+ if(c==='dish')return n;
+ if(c!=='mc'&&live(e)&&(e.hasAttribute('clip-path')||e.hasAttribute('mask')))throw 'clipped container '+c;
+ if(![...e.children].length){const k=e.cloneNode();for(const a of['transform','style'])k.removeAttribute(a);Object.assign(n,await raster(shell(e.parentNode,k.outerHTML),c||'x'));return n}
+ n.kids=[];let run=[];const flush=async()=>{if(run.length){const r=await raster(shell(e,run.map(x=>x.outerHTML).join('')),c||'x');if(r)n.kids.push(r);run=[]}};
+ for(const k of e.children){if(k.tagName==='defs'||k.classList.contains('arc'))continue;if(live(k)){await flush();n.kids.push(await walk(k))}else run.push(k)}
+ await flush();return n}
+(async()=>{try{
+ const all=src.querySelector('.all');all.removeAttribute('transform');
+ const tree=await walk(all);
+ Hand.init(src);const refs=[];
+ for(const[p,T]of REFS){Hand.pose(src,p,T);const k=src.cloneNode(true);k.querySelectorAll('.fld,.btn,.tgt').forEach(e=>e.remove());const[c]=await draw(k.innerHTML,-300,-100,800,660,1);refs.push([p+'-'+T,c.toDataURL().slice(22)])}
+ out.textContent=JSON.stringify({tree,parts,refs})}catch(x){out.textContent='ERR '+(x.stack||x)}document.title='done'})();
+</script>
